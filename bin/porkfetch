@@ -1,0 +1,12 @@
+#!/bin/bash
+RAM=$(free -h | awk '/^Mem:/ {print $3 " / " $2}')
+CPU=$(lscpu | grep "Model name" | sed 's/Model name:[[:space:]]*//' | cut -c1-32)
+KERNEL=$(uname -r)
+
+echo -e "\e[38;5;218m    (\____/)     \e[1;37mPork OS 1.0 (Truffle Edition)\e[0m"
+echo -e "\e[38;5;218m    ( o  o )     \e[0;37m-----------------------------\e[0m"
+echo -e "\e[38;5;218m    (  oo  )     \e[1;35mOS:\e[0m Pork OS x86_64"
+echo -e "\e[38;5;218m     `----'      \e[1;35mKernel:\e[0m $KERNEL"
+echo -e "\e[38;5;218m    /|    |\\     \e[1;35mCPU:\e[0m $CPU"
+echo -e "\e[38;5;218m   (_|    |_)    \e[1;35mRAM:\e[0m $RAM"
+echo ""

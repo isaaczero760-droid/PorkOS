@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+import tkinter as tk
+from datetime import datetime
+import subprocess, os
+
+root = tk.Tk()
+root.overrideredirect(True)
+largura = root.winfo_screenwidth()
+root.geometry(f"{largura}x30+0+0")
+root.configure(bg="#141417")
+root.attributes("-topmost", True)
+root.attributes("-alpha", 0.92)
+
+# --- MENU DO MASCOTE (ESQUERDA) ---
+menu = tk.Menu(root, tearoff=0, bg="#1B1B20", fg="#F2F2F2", activebackground="#F4B8C8", activeforeground="#141417", bd=0, font=("Sans", 10))
+itens = [
+    ("PorkTerm (Super+Enter)", ["pork-term"]),
+    ("Arquivos (Super+E)", ["thunar"]),
+    ("Navegador (Super+B)", ["firefox"]),
+    ("Pork Store (Segura)", ["pork-term", "-e", f"python3 {os.path.expanduser('~/PorkOS-Release/apps/pork_store.py')}"]),
+    ("Pork Wine Engine", ["pork-term", "-e", f"python3 {os.path.expanduser('~/PorkOS-Release/apps/pork_wine.py')}"]),
+    ("Papel de Parede (Super+W)", ["python3", os.path.expanduser("~/PorkOS-Release/apps/pork_wall.py")]),
+]
+for nome, cmd in itens:
+    menu.add_command(label=f"  {nome}  ", command=lambda c=cmd: subprocess.Popen(c))
+menu.add_separator()
+menu.add_command(label="  Sair da Sessao Pork OS  ", command=lambda: subprocess.Popen(["openbox", "--exit"]))
+
+btn_pork = tk.Label(root, text="  🐽 Pork OS  ", font=("Sans", 10, "bold"), fg="#F4B8C8", bg="#141417", cursor="hand2")
+btn_pork.pack(side="left", padx=6)
+btn_pork.bind("<Button-1>", lambda e: subprocess.Popen(["python3", os.path.expanduser("~/PorkOS-Release/apps/pork_menu.py")]))
+
+# --- GERENCIADOR DE TAREFAS REAL (CENTRO) ---
+frame_tasks = tk.Frame(root, bg="#141417")
+frame_tasks.pack(side="left", padx=14, fill="y")
+
+def atualizar_janelas():
+    for w in frame_tasks.winfo_children():
+        w.destroy()
+    try:
+        janelas = subprocess.check_output(["wmctrl", "-l"], text=True).splitlines()
+        for j in janelas:
+            p = j.split(None, 3)
+            if len(p) == 4:
+                wid, desk, _, titulo = p
+                if desk != "-1" and "pork-panel" not in titulo and "pork-desktop" not in titulo:
+                    nome_curto = (titulo[:22] + "…") if len(titulo) > 22 else titulo
+                    btn = tk.Label(frame_tasks, text=nome_curto, font=("Sans", 9), fg="#E0E0E0", bg="#222228", padx=10, pady=2, cursor="hand2")
+                    btn.pack(side="left", padx=3, pady=4)
+                    btn.bind("<Button-1>", lambda e, w=wid: subprocess.Popen(["wmctrl", "-ia", w]))
+    except Exception:
+        pass
+    root.after(1200, atualizar_janelas)
+
+# --- CONTROLES DISCRETOS (DIREITA: RELOGIO, VOLUME E WI-FI) ---
+lbl_clock = tk.Label(root, text="", font=("Sans", 9, "bold"), fg="#E8E8E8", bg="#141417")
+lbl_clock.pack(side="right", padx=14)
+
+menu_vol = tk.Menu(root, tearoff=0, bg="#1B1B20", fg="#F2F2F2", activebackground="#F4B8C8", activeforeground="#141417", bd=0, font=("Sans", 9))
+menu_vol.add_command(label="  Aumentar (+10%)  ", command=lambda: subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+10%"]))
+menu_vol.add_command(label="  Diminuir (-10%)  ", command=lambda: subprocess.Popen(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-10%"]))
+menu_vol.add_command(label="  Mutar / Desmutar ", command=lambda: subprocess.Popen(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"]))
+
+btn_vol = tk.Label(root, text="🔊", font=("Sans", 10), fg="#CCCCCC", bg="#141417", cursor="hand2")
+btn_vol.pack(side="right", padx=8)
+btn_vol.bind("<Button-1>", lambda e: menu_vol.tk_popup(largura - 140, 30))
+
+btn_wifi = tk.Label(root, text="📶", font=("Sans", 10), fg="#CCCCCC", bg="#141417", cursor="hand2")
+btn_wifi.pack(side="right", padx=8)
+btn_wifi.bind("<Button-1>", lambda e: subprocess.Popen(["pork-term", "-e", "nmtui"]))
+
+def tick():
+    lbl_clock.config(text=datetime.now().strftime("%a %H:%M"))
+    root.after(5000, tick)
+
+atualizar_janelas()
+tick()
+root.mainloop()

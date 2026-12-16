@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org">
+  <theme>
+    <name>Clearlooks</name>
+    <titleLayout>NLIMC</titleLayout>
+    <keepBorder>yes</keepBorder>
+  </theme>
+  <desktops>
+    <number>2</number>
+  </desktops>
+  <keyboard>
+    <!-- Super + Enter ou Ctrl + Alt + T abre o PorkTerm -->
+    <keybind key="W-Return">
+      <action name="Execute"><command>pork-term</command></action>
+    </keybind>
+    <keybind key="C-A-t">
+      <action name="Execute"><command>pork-term</command></action>
+    </keybind>
+    <!-- Super + E abre Arquivos -->
+    <keybind key="W-e">
+      <action name="Execute"><command>thunar</command></action>
+    </keybind>
+    <!-- Super + B abre Navegador -->
+    <keybind key="W-b">
+      <action name="Execute"><command>firefox</command></action>
+    </keybind>
+    <!-- Super + W abre Seletor de Wallpaper -->
+    <keybind key="W-w">
+      <action name="Execute"><command>python3 ~/PorkOS-Release/apps/pork_wall.py</command></action>
+    </keybind>
+    <!-- Alt + F4 fecha janela -->
+    <keybind key="A-F4">
+      <action name="Close"/>
+    </keybind>
+  </keyboard>
+</openbox_config>

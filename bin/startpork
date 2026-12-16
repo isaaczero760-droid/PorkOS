@@ -1,0 +1,16 @@
+#!/bin/bash
+CONF="$HOME/.config/porkos_wall"
+DEFAULT_WALL="$HOME/PorkOS-Release/wallpapers/default.png"
+
+if [ -f "$CONF" ] && [ -f "$(cat "$CONF")" ]; then
+    feh --bg-fill "$(cat "$CONF")" &
+elif [ -f "$DEFAULT_WALL" ]; then
+    feh --bg-fill "$DEFAULT_WALL" &
+else
+    xsetroot -solid "#141418" &
+fi
+
+picom -b 2>/dev/null &
+pork-panel &
+pork-desktop &
+exec openbox --config-file "$HOME/PorkOS-Release/config/openbox_pork.xml"
